@@ -63,6 +63,19 @@
     /* ============================================================
        VARIÁVEIS GLOBAIS — altere aqui para mudar o tema
     ============================================================ */
+    :focus-visible { outline: 2px solid var(--dourado); outline-offset: 2px; }
+    .skip-link {
+      position: absolute; left: 1rem; top: -4rem; z-index: 2000;
+      background: var(--bordo); color: #fff; padding: .6rem 1rem; border-radius: 4px;
+    }
+    .skip-link:focus { top: 1rem; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important; scroll-behavior: auto !important;
+      }
+    }
+
     :root {
       --bordo:    #4a0404;
       --bordo-lt: #6b0606;
@@ -153,6 +166,7 @@
       transition: border-color var(--trans), background var(--trans);
     }
     #search-input::placeholder { color: rgba(255,255,255,.45); }
+    #search-input:focus-visible { outline: 2px solid var(--dourado); outline-offset: 2px; }
     #search-input:focus {
       border-color: var(--dourado);
       background: rgba(255,255,255,.15);
@@ -643,6 +657,7 @@
       transition: border-color var(--trans);
     }
     .form-field input:focus { border-color: var(--dourado); }
+    .form-field input:focus-visible { outline: 2px solid var(--dourado); outline-offset: 1px; }
 
     /* Lista de itens */
     .panel-items {
@@ -707,6 +722,7 @@
       transform: translateY(-2px);
       box-shadow: 0 8px 30px rgba(37,211,102,.4);
     }
+    .send-hint { margin: 0 0 .6rem; font-size: .8rem; color: #b45309; text-align: center; }
     .btn-whatsapp:disabled { background: #aaa; box-shadow: none; transform: none; cursor: not-allowed; }
     .btn-clear {
       display: block; width: 100%; text-align: center;
@@ -912,6 +928,7 @@
 </head>
 
 <body>
+<a href="#catalogo" class="skip-link">Ir para o catálogo</a>
 
 <!-- ============================================================
      BARRA DE NAVEGAÇÃO
@@ -946,7 +963,7 @@
   </a>
 </nav>
 
-
+<main>
 <!-- ============================================================
      HERO SECTION
 ============================================================ -->
@@ -1111,6 +1128,8 @@
 </section>
 
 
+</main>
+
 <!-- ============================================================
      RODAPÉ
 ============================================================ -->
@@ -1149,7 +1168,7 @@
 ============================================================ -->
 <div id="overlay" onclick="closePanel()"></div>
 
-<aside id="budget-panel" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+<aside id="budget-panel" inert role="dialog" aria-modal="true" aria-labelledby="panel-title">
   <div class="panel-header">
     <h2 id="panel-title">Lista de <span>Orçamento</span></h2>
     <button class="btn-close" onclick="closePanel()" aria-label="Fechar painel">✕</button>
@@ -1161,13 +1180,13 @@
     <div class="form-row">
       <div class="form-field">
         <label for="f-nome">Seu Nome</label>
-        <input type="text" id="f-nome" placeholder="Pe. João Silva" />
+        <input type="text" id="f-nome" placeholder="Pe. João Silva" maxlength="80" autocomplete="name" required />
       </div>
     </div>
     <div class="form-row">
       <div class="form-field">
         <label for="f-paroquia">Nome da Paróquia</label>
-        <input type="text" id="f-paroquia" placeholder="Paróquia Nossa Senhora…" />
+        <input type="text" id="f-paroquia" placeholder="Paróquia Nossa Senhora…" maxlength="80" autocomplete="organization" required />
       </div>
     </div>
   </div>
@@ -1186,6 +1205,7 @@
 
   <!-- Rodapé do painel -->
   <div class="panel-footer">
+    <p id="send-hint" class="send-hint" role="status" hidden>Preencha seu nome e o nome da paróquia para solicitar o orçamento.</p>
     <button class="btn-whatsapp" id="btn-send-wpp" onclick="sendWhatsApp()" disabled>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
         <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
@@ -1201,7 +1221,7 @@
 <!-- ============================================================
      GALERIA DE FOTOS (LIGHTBOX)
 ============================================================ -->
-<div id="gallery-overlay" role="dialog" aria-modal="true" aria-label="Galeria de fotos do produto">
+<div id="gallery-overlay" inert role="dialog" aria-modal="true" aria-label="Galeria de fotos do produto">
   <button class="gallery-close" onclick="closeGallery()" aria-label="Fechar galeria">✕</button>
 
   <div class="gallery-stage">
@@ -1226,6 +1246,7 @@
 <!-- ============================================================
      JAVASCRIPT
 ============================================================ -->
+<script src="products.js"></script>
 <script>
 /* ============================================================
    ⚙️ CONFIGURAÇÕES — altere aqui
@@ -1235,594 +1256,6 @@ const CONFIG = {
   whatsappNumber: '5532984497932',
 };
 
-/* ============================================================
-   ⚙️ PRODUTOS — altere nomes, medidas e preços aqui
-   Campos:
-     id        : identificador único (não altere)
-     name      : nome do produto
-     category  : Conjuntos | Castiçais | Cálices | Âmbulas | Ostensórios | Turíbulos | Cruzes | Carrilhões | Círios | Outros
-     desc      : descrição curta
-     specs     : array de { label, value }
-     precoMetal: preço em metal polido (string, ex: "R$ 450,00")
-     precoNiq  : preço em niquelado (string, ex: "R$ 380,00") — use null se não houver
-     precoBanho: preço para banho (string, ex: "R$ 200,00") — use null se não houver
-     destaque  : true/false para exibir selo "Destaque"
-     icon      : nome do ícone SVG interno (candle | cross | bell | set | other | crown)
-     images    : array de caminhos de foto, ex: ['images/foto1.jpg', 'images/foto2.jpg']
-                 — pode ter 0, 1 ou várias fotos. Com 2+ fotos, o card mostra um
-                 contador (ex: "1/4") e o cliente pode abrir a galeria completa.
-                 Sem foto (array vazio []), o card usa o ícone de reserva.
-============================================================ */
-const products = [
-
-  /* === CONJUNTOS ============================================= */
-  {
-    id: 'conjunto-beneditino-7',
-    name: 'Conjunto Beneditino 7 Peças com Cruz',
-    category: 'Conjuntos',
-    desc: 'Conjunto completo composto por 6 castiçais e 1 cruz central. Acabamento primoroso em metal fundido.',
-    specs: [{ label: 'Castiçais', value: '40 cm' }, { label: 'Cruz', value: '50 cm' }],
-    precoMetal: 'R$ 1.850,00',
-    precoNiq:   'R$ 1.550,00',
-    precoBanho: 'R$ 400,00',
-    images: [
-      'images/beneditino/beneditino2.jpeg',
-      'images/beneditino/beneditino3.jpeg',
-      'images/beneditino/beneditino4.jpeg'
-    ],
-    destaque: true,
-    icon: 'set',
-  },
-  {
-    id: 'conjunto-neogotico-7',
-    name: 'Conjunto Gótico 7 Peças',
-    category: 'Conjuntos',
-    desc: 'Conjunto neogótico com 6 castiçais e 1 cruz central. Design inspirado nas catedrais medievais europeias.',
-    specs: [{ label: 'Castiçais', value: '35 cm' }, { label: 'Cruz', value: '60 cm' }],
-    precoMetal: 'R$ 2.200,00',
-    precoNiq:   'R$ 1.900,00',
-    precoBanho: 'R$ 400,00',
-    images: [
-      'images/castical-setimo-ceu-conjunto.jpeg',
-      'images/castical-setimo-ceu-cruz.jpeg',
-      'images/castical-setimo-ceu-base.jpeg',
-    ],
-    destaque: false,
-    icon: 'set',
-  },
-  {
-    id: 'conjunto-romano-6',
-    name: 'Conjunto Donzelas 7 Peças com Cruz',
-    category: 'Conjuntos',
-    desc: 'Linhas esguias e elegantes. Ideal para altares de missas solenes e celebrações especiais.',
-    specs: [{ label: 'Castiçais', value: '33 cm' }, { label: 'Cruz', value: '45 cm' }],
-    precoMetal: 'R$ 1.650,00',
-    precoNiq:   'R$ 1.380,00',
-    precoBanho: 'R$ 400,00',
-    images: [
-      'images/conjunto-romano.jpeg',
-      'images/conjunto-romano-avulso.jpeg',
-      'images/conjunto-romano-base.jpeg',
-      'images/conjunto-romano-topo.jpeg',
-      'images/conjunto-romano-detalhe.jpeg',
-    ],
-    destaque: false,
-    icon: 'set',
-  },
-  {
-    id: 'conjunto-santissima-trindade',
-    name: 'Conjunto Santíssima Trindade 7 Peças com Cruz',
-    category: 'Conjuntos',
-    desc: 'Conjunto com 6 castiçais e cruz central, coluna canelada e base tripé com medalhão. Disponível em 43, 55, 70 ou 86 cm.',
-    specs: [{ label: 'Tamanhos', value: '43 / 55 / 70 / 86 cm' }, { label: 'Acabamento', value: 'Metal Polido ou Niquelado' }],
-    precoMetal: 'R$ 2.899,00',
-    precoNiq:   'R$ 3.899,00',
-    images: [
-      'images/conjunto-santissima-trindade.jpeg',
-      'images/conjunto-santissima-completo-dourado.jpeg',
-      'images/conjunto-santissima-niquelado.jpeg',
-      'images/conjunto-santissima-completo-niquelado.jpeg',
-      'images/conjunto-santissima-topo.jpeg',
-      'images/conjunto-santissima-base-niquelado.jpeg',
-      'images/conjunto-santissima-bases-niquelado.jpeg',
-    ],
-    destaque: false,
-    icon: 'set',
-  },
-  {
-    id: 'conjunto-sagrada-familia-7',
-    name: 'Conjunto Castiçais Sagrada Família 7 Peças com Cruz',
-    category: 'Conjuntos',
-    desc: 'Conjunto com 6 castiçais e cruz central, coluna canelada e detalhes vazados em acabamento dourado com níquel. Base com medalhão de anjo.',
-    specs: [{ label: 'Castiçais', value: '67 cm' }, { label: 'Cruz', value: 'A definir' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/sagrada-familia/sagrada-familia-conjunto.jpeg',
-      'images/sagrada-familia/sagrada-familia-avulso.jpeg',
-      'images/sagrada-familia/sagrada-familia-detalhe.jpeg',
-      'images/sagrada-familia/sagrada-familia-base.jpeg',
-    ],
-    destaque: false,
-    icon: 'set',
-  },
-  {
-    id: 'conjunto-frances-niquelado-7',
-    name: 'Conjunto de Castiçais Francês Niquelado',
-    category: 'Conjuntos',
-    desc: 'Conjunto com 6 castiçais e cruz central em acabamento 100% niquelado, base com medalhão e detalhes canelados e vazados.',
-    specs: [{ label: 'Castiçais', value: 'A definir' }, { label: 'Cruz', value: 'A definir' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/frances-niquelado/frances-niquelado-altar.jpeg',
-      'images/frances-niquelado/frances-niquelado-detalhe1.jpeg',
-      'images/frances-niquelado/frances-niquelado-topo.jpeg',
-      'images/frances-niquelado/frances-niquelado-base.jpeg',
-    ],
-    destaque: false,
-    icon: 'set',
-  },
-  {
-    id: 'conjunto-processional-lanternas-cruz',
-    name: 'Conjunto Processional com Lanternas e Cruz',
-    category: 'Conjuntos',
-    desc: 'Par de lanternas processionais com visor de vidro e acabamento bicolor dourado e prata, acompanhadas de cruz com raios e Cristo em relevo.',
-    specs: [{ label: 'Lanternas', value: 'A definir' }, { label: 'Cruz', value: 'A definir' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/processional-lanternas/processional-lanternas.jpeg',
-    ],
-    destaque: false,
-    icon: 'set',
-  },
-  {
-    id: 'conjunto-lanternas-metal-polido',
-    name: 'Conjunto de Lanternas em Metal Polido',
-    category: 'Conjuntos',
-    desc: 'Par de lanternas processionais com cruz no topo de cada uma, visor de vidro e acabamento bicolor dourado com níquel.',
-    specs: [{ label: 'Lanternas', value: 'A definir' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/lanternas-metal-polido/lanternas-metal-polido.jpeg',
-    ],
-    destaque: false,
-    icon: 'set',
-  },
-  {
-    id: 'conjunto-cruz-arquiepiscopal',
-    name: 'Conjunto Processional com Cruz Arquiepiscopal em Metal Polido',
-    category: 'Conjuntos',
-    desc: 'Par de lanternas processionais em metal polido, acompanhadas de cruz arquiepiscopal de dupla travessa com Cristo em relevo.',
-    specs: [{ label: 'Lanternas', value: 'A definir' }, { label: 'Cruz', value: 'A definir' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/cruz-arquiepiscopal/cruz-arquiepiscopal.jpeg',
-    ],
-    destaque: false,
-    icon: 'set',
-  },
-  {
-    id: 'conjunto-cruz-gloria-niquelado',
-    name: 'Conjunto Processional com Cruz Glória Niquelado',
-    category: 'Conjuntos',
-    desc: 'Par de lanternas processionais niqueladas com cruz central e dois castiçais na base, acabamento 100% niquelado.',
-    specs: [{ label: 'Lanternas', value: 'A definir' }, { label: 'Cruz', value: 'A definir' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/cruz-gloria-niquelado/cruz-gloria-niquelado.jpeg',
-    ],
-    destaque: false,
-    icon: 'set',
-  },
-  {
-    id: 'conjunto-cruz-celta-niquelada',
-    name: 'Conjunto Processional com Cruz Celta Niquelada',
-    category: 'Conjuntos',
-    desc: 'Par de lanternas processionais niqueladas acompanhadas de cruz celta central, acabamento 100% niquelado.',
-    specs: [{ label: 'Lanternas', value: 'A definir' }, { label: 'Cruz', value: 'A definir' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/cruz-celta-niquelada/cruz-celta-niquelada.jpeg',
-    ],
-    destaque: false,
-    icon: 'set',
-  },
-
-  /* === CASTIÇAIS ============================================= */
-  {
-    id: 'castical-altar-maior-par',
-    name: 'Castiçal Beneditino',
-    category: 'Castiçais',
-    desc: 'Par de castiçais para altar-mor, com base sextavada e fuste torso. Fundição sólida de alta resistência.',
-    specs: [{ label: 'Altura', value: '60 cm' }, { label: 'Base', value: '14 cm' }],
-    precoMetal: 'R$ 680,00',
-    precoNiq:   'R$ 560,00',
-    images: [
-      'images/beneditino/casticalbeneditino.jpeg',
-      'images/beneditino/beneditino1.jpeg',
-      'images/beneditino/beneditino3.jpeg',
-    ],
-    destaque: false,
-    icon: 'candle',
-  },
-  {
-    id: 'castical-sagrada-familia-par',
-    name: 'Castiçal Sagrada Família',
-    category: 'Castiçais',
-    desc: 'Castiçal para altar-mor com coluna canelada e detalhes vazados em acabamento dourado com níquel. Base com medalhão de anjo.',
-    specs: [{ label: 'Altura', value: '67 cm' }, { label: 'Base', value: 'A definir' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/sagrada-familia/sagrada-familia-avulso.jpeg',
-      'images/sagrada-familia/sagrada-familia-conjunto.jpeg',
-      'images/sagrada-familia/sagrada-familia-detalhe.jpeg',
-      'images/sagrada-familia/sagrada-familia-base.jpeg',
-    ],
-    destaque: false,
-    icon: 'candle',
-  },
-  {
-    id: 'castical-setimo-ceu-par',
-    name: 'Castiçal Gótico',
-    category: 'Castiçais',
-    desc: 'Design inspirado no estilo gótico, com pés em forma de grifo e recorte de cruz vazada na base. Disponível em 40, 50, 60 ou 80 cm.',
-    specs: [{ label: 'Altura', value: '40 a 80 cm' }, { label: 'Acabamento', value: 'Metal Polido' }],
-    precoMetal: 'R$ 520,00',
-    precoNiq:   'R$ 430,00',
-    images: [
-      'images/castical-setimo-ceu.jpeg',
-      'images/castical-setimo-ceu-topo.jpeg',
-      'images/castical-setimo-ceu-base.jpeg',
-    ],
-    destaque: false,
-    icon: 'candle',
-  },
-  {
-    id: 'castical-frances-niquelado-par',
-    name: 'Castiçal Francês Niquelado',
-    category: 'Castiçais',
-    desc: 'Castiçal em acabamento 100% niquelado, coluna canelada, base com medalhão e detalhes vazados.',
-    specs: [{ label: 'Altura', value: 'A definir' }, { label: 'Base', value: 'A definir' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/frances-niquelado/frances-niquelado-detalhe1.jpeg',
-      'images/frances-niquelado/frances-niquelado-altar.jpeg',
-      'images/frances-niquelado/frances-niquelado-topo.jpeg',
-      'images/frances-niquelado/frances-niquelado-base.jpeg',
-    ],
-    destaque: false,
-    icon: 'candle',
-  },
-  {
-    id: 'castical-donzelas-par',
-    name: 'Castiçal Donzelas',
-    category: 'Castiçais',
-    desc: 'Castiçal de linhas esguias e elegantes, com globo de vidro protetor. Ideal para altares de missas solenes e celebrações especiais.',
-    specs: [{ label: 'Altura', value: '33 cm' }, { label: 'Base', value: 'A definir' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/donzelas-manga-vidro.jpg',
-      'images/conjunto-romano-avulso.jpeg',
-      'images/conjunto-romano.jpeg',
-      'images/conjunto-romano-base.jpeg',
-      'images/conjunto-romano-topo.jpeg',
-      'images/conjunto-romano-detalhe.jpeg',
-    ],
-    destaque: false,
-    icon: 'candle',
-  },
-
-  /* === CÁLICES, ÂMBULAS E OSTENSÓRIOS ======================= */
-  {
-    id: 'calice-barroco-pedras',
-    name: 'Cálice Barroco com Pedras',
-    category: 'Cálices',
-    desc: 'Copa com renda cinzelada e medalhões, nó e base barrocos cravejados de pedras. Disponível dourado com pedras vermelhas ou prateado com pedras azuis.',
-    specs: [{ label: 'Acabamento', value: 'Dourado ou prateado' }, { label: 'Pedras', value: 'Vermelhas ou azuis' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/calice-barroco-dourado.jpg',
-      'images/calice-barroco-prata.jpg',
-    ],
-    destaque: true,
-    icon: 'chalice',
-  },
-  {
-    id: 'ambula-barroca-pedras',
-    name: 'Âmbula Barroca com Pedras',
-    category: 'Âmbulas',
-    desc: 'Copa polida envolta em renda de folhagens, nó e base cinzelados com pedras vermelhas e tampa com cruz. Faz par com o Cálice Barroco com Pedras.',
-    specs: [{ label: 'Acabamento', value: 'Dourado' }, { label: 'Pedras', value: 'Vermelhas' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/ambula-barroca.jpg',
-    ],
-    destaque: false,
-    icon: 'chalice',
-  },
-  {
-    id: 'calice-bicolor-medalhoes',
-    name: 'Cálice Bicolor com Medalhões',
-    category: 'Cálices',
-    desc: 'Copa dourada com renda prateada e pedras vermelhas, nó cinzelado e base polilobada com medalhões em prata aplicados.',
-    specs: [{ label: 'Acabamento', value: 'Dourado com prata' }, { label: 'Pedras', value: 'Vermelhas' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/calice-bicolor-medalhoes.jpg',
-    ],
-    destaque: false,
-    icon: 'chalice',
-  },
-  {
-    id: 'calice-bicolor-rendado',
-    name: 'Cálice Bicolor Rendado',
-    category: 'Cálices',
-    desc: 'Copa prateada sustentada por renda dourada vazada, nó em volutas e base com medalhões prateados e friso vazado.',
-    specs: [{ label: 'Acabamento', value: 'Prata e dourado' }, { label: 'Base', value: 'Friso vazado' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/calice-bicolor-rendado.jpg',
-    ],
-    destaque: false,
-    icon: 'chalice',
-  },
-  {
-    id: 'calice-cinzelado-uvas',
-    name: 'Cálice Cinzelado com Uvas',
-    category: 'Cálices',
-    desc: 'Copa dourada com bojo prateado cinzelado em folhagens. Base com cachos de uva em relevo, símbolo eucarístico.',
-    specs: [{ label: 'Acabamento', value: 'Dourado com prata' }, { label: 'Base', value: 'Uvas em relevo' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/calice-cinzelado-uvas.jpg',
-    ],
-    destaque: false,
-    icon: 'chalice',
-  },
-  {
-    id: 'calice-gotico',
-    name: 'Cálice Gótico',
-    category: 'Cálices',
-    desc: 'Linhas góticas sóbrias: copa cônica com folhas estilizadas, nó gomado e base em gomos com textura em losangos.',
-    specs: [{ label: 'Estilo', value: 'Gótico' }, { label: 'Acabamento', value: 'Metal polido' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/calice-gotico.jpg',
-    ],
-    destaque: false,
-    icon: 'chalice',
-  },
-  {
-    id: 'calice-niquelado-base-barroca',
-    name: 'Cálice Niquelado com Base Barroca',
-    category: 'Cálices',
-    desc: 'Copa lisa em tulipa e haste torneada sobre base tripé com volutas e flores cinzeladas. Acabamento 100% niquelado.',
-    specs: [{ label: 'Acabamento', value: 'Niquelado' }, { label: 'Base', value: 'Tripé barroco' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/calice-niquelado-barroco.jpg',
-    ],
-    destaque: false,
-    icon: 'chalice',
-  },
-  {
-    id: 'ostensorio-espirito-santo',
-    name: 'Ostensório Espírito Santo',
-    category: 'Ostensórios',
-    desc: 'Resplendor de raios com luneta central cercada de volutas e pedras vermelhas, encimado pela pomba do Espírito Santo. Haste barroca e base tripé.',
-    specs: [{ label: 'Remate', value: 'Pomba' }, { label: 'Pedras', value: 'Vermelhas' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/ostensorio-espirito-santo.jpg',
-    ],
-    destaque: true,
-    icon: 'monstrance',
-  },
-  {
-    id: 'ostensorio-cruz-pedras',
-    name: 'Ostensório com Cruz e Pedras',
-    category: 'Ostensórios',
-    desc: 'Resplendor de raios longos, moldura da luneta cinzelada com pedras vermelhas e cruz trevolada no topo. Haste em nós barrocos e base tripé.',
-    specs: [{ label: 'Remate', value: 'Cruz' }, { label: 'Pedras', value: 'Vermelhas' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/ostensorio-cruz-pedras.jpg',
-    ],
-    destaque: false,
-    icon: 'monstrance',
-  },
-  {
-    id: 'ostensorio-trabalhado',
-    name: 'Ostensório Trabalhado',
-    category: 'Ostensórios',
-    desc: 'Resplendor dourado de raios escalonados, luneta com moldura trabalhada e cruz com pedra no topo. Nó cinzelado e base tripé com folhagens.',
-    specs: [{ label: 'Altura', value: '61,2 cm' }, { label: 'Diâmetro', value: '32,1 cm' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/ostensorio-trabalhado.jpg',
-    ],
-    destaque: false,
-    icon: 'monstrance',
-  },
-
-  /* === CRUZES ================================================ */
-
-  /* === CARRILHÕES ============================================ */
-  {
-    id: 'carrilhao-4-campanas-metal',
-    name: 'Carrilhão 4 Campanas em Metal',
-    category: 'Carrilhões',
-    desc: 'Carrilhão de mesa com 4 campanas em metal fundido dourado, alça vazada e base ornamentada.',
-    specs: [{ label: 'Campanas', value: '4 unid.' }, { label: 'Acabamento', value: 'Metal Polido' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/carrilhao-4-metal/carrilhao-4-metal.jpeg',
-    ],
-    destaque: true,
-    icon: 'bell',
-  },
-  {
-    id: 'carrilhao-8-campanas-niquelado',
-    name: 'Carrilhão 8 Campanas Niquelado',
-    category: 'Carrilhões',
-    desc: 'Carrilhão de mesa com 8 campanas em acabamento niquelado, alça vazada e base ornamentada.',
-    specs: [{ label: 'Campanas', value: '8 unid.' }, { label: 'Acabamento', value: 'Niquelado' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/carrilhao-8-niquelado/carrilhao-8-niquelado.jpeg',
-    ],
-    destaque: false,
-    icon: 'bell',
-  },
-
-  /* === CÍRIOS =============================================== */
-  {
-    id: 'castical-cirio-pascal',
-    name: 'Castiçal para Círio Pascal',
-    category: 'Círios',
-    desc: 'Suporte de chão para círio pascal. Base robusta, fuste articulado e regulável. Acabamento nobre.',
-    specs: [{ label: 'Altura', value: '105 cm' }, { label: 'Diâm. encaixe', value: '6–8 cm' }],
-    precoMetal: 'R$ 1.100,00',
-    precoNiq:   'R$ 920,00',
-    images: [
-      'images/cirio-pascal/cirio-pascal-105cm.jpeg',
-    ],
-    destaque: false,
-    icon: 'candle',
-  },
-  {
-    id: 'castical-cirio-gotico-nichos',
-    name: 'Castiçal Gótico para Círio Pascal',
-    category: 'Círios',
-    desc: 'Castiçal de chão em estilo neogótico, com fuste de pináculos e nichos com imagens de santos em relevo prateado. Base com patas em volutas. Peça imponente para o presbitério.',
-    specs: [{ label: 'Estilo', value: 'Neogótico' }, { label: 'Acabamento', value: 'Dourado e prata' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/cirio-gotico-nichos.jpg',
-      'images/cirio-gotico-nichos-detalhe.jpg',
-    ],
-    destaque: false,
-    icon: 'candle',
-  },
-
-  /* === OUTROS ================================================ */
-  {
-    id: 'turibulo-completo-naveta',
-    name: 'Turíbulo Completo com Naveta',
-    category: 'Turíbulos',
-    desc: 'Turíbulo niquelado com tampa vazada, bojo com guirlanda em relevo e correntes, acompanhado de naveta. Peça completa para a liturgia com incenso.',
-    specs: [{ label: 'Altura c/ corrente', value: '80 cm' }, { label: 'Peças', value: '2 (turíbulo + naveta)' }],
-    precoMetal: 'R$ 890,00',
-    precoNiq:   'R$ 740,00',
-    images: ['images/turibulo-niquelado.jpg'],
-    destaque: true,
-    icon: 'chalice',
-  },
-  {
-    id: 'baldaquino',
-    name: 'Baldaquino',
-    category: 'Outros',
-    desc: 'Baldaquino em cúpula vazada com coroa de fleur-de-lis, colunas caneladas, medalhão do Cordeiro de Deus com raios e anjos em relevo prateado. Base em veludo vermelho com friso metálico.',
-    specs: [{ label: 'Altura', value: 'A definir' }, { label: 'Material', value: 'Metal fundido' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/baldaquino/baldaquino-completo.jpeg',
-      'images/baldaquino/baldaquino-igreja.jpeg',
-      'images/baldaquino/baldaquino-coroa-detalhe.jpeg',
-      'images/baldaquino/baldaquino-cupula-anjos.jpeg',
-      'images/baldaquino/baldaquino-anjo-detalhe.jpeg',
-      'images/baldaquino/baldaquino-medalhao-raios.jpeg',
-      'images/baldaquino/baldaquino-medalhao-detalhe.jpeg',
-    ],
-    destaque: false,
-    icon: 'other',
-  },
-  {
-    id: 'sacrario',
-    name: 'Sacrário',
-    category: 'Outros',
-    desc: 'Sacrário em metal fundido com acabamento bicolor dourado e prata, coroa vazada com cruz no topo, anjos em relevo e porta gravada com o monograma IHS. Interior forrado em tecido nobre.',
-    specs: [{ label: 'Altura', value: 'A definir' }, { label: 'Material', value: 'Metal fundido' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/sacrario/sacrario-completo-fechado.jpeg',
-      'images/sacrario/sacrario-completo-aberto.jpeg',
-      'images/sacrario/sacrario-interior-aberto.jpeg',
-      'images/sacrario/sacrario-porta-ihs-detalhe.jpeg',
-      'images/sacrario/sacrario-topo-cruz-detalhe.jpeg',
-      'images/sacrario/sacrario-coroa-detalhe.jpeg',
-      'images/sacrario/sacrario-anjo-detalhe.jpeg',
-    ],
-    destaque: false,
-    icon: 'other',
-  },
-  {
-    id: 'suporte-cruz-processional',
-    name: 'Suporte para Cruz Processional',
-    category: 'Outros',
-    desc: 'Suporte de mesa em formato tripé para cruz processional, em metal fundido dourado com base em folhas.',
-    specs: [{ label: 'Base', value: 'A definir' }, { label: 'Material', value: 'Metal fundido' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/suporte-cruz-processional/suporte-cruz-processional.jpeg',
-    ],
-    destaque: false,
-    icon: 'other',
-  },
-  {
-    id: 'suporte-lanterna',
-    name: 'Suporte para Lanterna',
-    category: 'Outros',
-    desc: 'Suporte de mesa em formato tripé para lanterna processional, em acabamento niquelado com base em folhas.',
-    specs: [{ label: 'Base', value: 'A definir' }, { label: 'Material', value: 'Metal fundido' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/suporte-lanterna/suporte-lanterna.jpeg',
-    ],
-    destaque: false,
-    icon: 'other',
-  },
-  {
-    id: 'lampada-santissimo-sem-anjos',
-    name: 'Lâmpada do Santíssimo em Metal sem Anjos',
-    category: 'Outros',
-    desc: 'Lâmpada do Santíssimo suspensa, em metal fundido dourado com globo de vidro fosco em formato de chama e remates vazados.',
-    specs: [{ label: 'Altura', value: 'A definir' }, { label: 'Material', value: 'Metal fundido' }],
-    precoMetal: 'A definir',
-    precoNiq:   'A definir',
-    images: [
-      'images/lampada-santissimo/lampada-santissimo-sem-anjos.jpeg',
-    ],
-    destaque: false,
-    icon: 'other',
-  },
-];
 
 /* ============================================================
    ÍCONES SVG INTERNOS
@@ -1976,7 +1409,7 @@ function renderProducts() {
       : '';
 
     card.innerHTML = `
-      <div class="product-img-wrap${hasImg ? ' has-gallery' : ''}"${hasImg ? ` onclick="openGallery('${p.id}')"` : ''}>
+      <div class="product-img-wrap${hasImg ? ' has-gallery' : ''}"${hasImg ? ` role="button" tabindex="0" aria-label="Ver fotos: ${p.name}" onclick="openGallery('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGallery('${p.id}')}"` : ''}>
         ${imgHtml}
         <div class="product-icon-fallback"${fallbackStyle}>
           ${ICONS[p.icon] || ICONS.other}
@@ -2041,6 +1474,7 @@ function openGallery(productId) {
 
   renderGallery();
   const overlay = document.getElementById('gallery-overlay');
+  overlay.inert = false;
   overlay.classList.add('open');
   document.body.style.overflow = 'hidden';
   trapFocus(overlay);
@@ -2068,7 +1502,9 @@ function renderGallery() {
     ? galleryPhotos.map((src, i) => `
         <img class="gallery-thumb ${i === galleryIndex ? 'active' : ''}"
              src="${src}" alt="Foto ${i + 1}"
-             onclick="galleryGoTo(${i})" />`).join('')
+             role="button" tabindex="0"
+             onclick="galleryGoTo(${i})"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();galleryGoTo(${i})}" />`).join('')
     : '';
 }
 
@@ -2089,6 +1525,7 @@ function galleryNext() {
 
 function closeGallery() {
   document.getElementById('gallery-overlay').classList.remove('open');
+  document.getElementById('gallery-overlay').inert = true;
   document.body.style.overflow = '';
   releaseFocus();
 }
@@ -2138,7 +1575,6 @@ function updateBudgetCount() {
 ============================================================ */
 function renderPanelItems() {
   const list     = document.getElementById('panel-items-list');
-  const sendBtn  = document.getElementById('btn-send-wpp');
 
   if (budgetList.length === 0) {
     list.innerHTML = `
@@ -2150,11 +1586,11 @@ function renderPanelItems() {
         </svg>
         <p>Nenhuma peça adicionada ainda.<br/>Clique em <strong>"Adicionar ao Orçamento"</strong> nos produtos desejados.</p>
       </div>`;
-    sendBtn.disabled = true;
+    updateSendState();
     return;
   }
 
-  sendBtn.disabled = false;
+  updateSendState();
 
   list.innerHTML = budgetList.map(p => `
     <div class="budget-item">
@@ -2173,6 +1609,7 @@ function renderPanelItems() {
 function openPanel() {
   document.getElementById('overlay').classList.add('open');
   const panel = document.getElementById('budget-panel');
+  panel.inert = false;
   panel.classList.add('open');
   document.body.style.overflow = 'hidden';
   renderPanelItems();
@@ -2182,6 +1619,7 @@ function openPanel() {
 function closePanel() {
   document.getElementById('overlay').classList.remove('open');
   document.getElementById('budget-panel').classList.remove('open');
+  document.getElementById('budget-panel').inert = true;
   document.body.style.overflow = '';
   releaseFocus();
 }
@@ -2278,11 +1716,43 @@ function clearBudget() {
 /* ============================================================
    ENVIAR VIA WHATSAPP
 ============================================================ */
-function sendWhatsApp() {
-  if (budgetList.length === 0) return;
+const CONTACT_STORAGE_KEY = 'jedivaldo-contact';
 
-  const nome     = document.getElementById('f-nome').value.trim() || 'Não informado';
-  const paroquia = document.getElementById('f-paroquia').value.trim() || 'Não informada';
+function updateSendState() {
+  const nome     = document.getElementById('f-nome').value.trim();
+  const paroquia = document.getElementById('f-paroquia').value.trim();
+  const ok       = budgetList.length > 0 && nome && paroquia;
+  document.getElementById('btn-send-wpp').disabled = !ok;
+  document.getElementById('send-hint').hidden = !(budgetList.length > 0 && !(nome && paroquia));
+}
+
+function saveContact() {
+  try {
+    localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify({
+      nome: document.getElementById('f-nome').value,
+      paroquia: document.getElementById('f-paroquia').value,
+    }));
+  } catch { /* localStorage indisponível */ }
+}
+
+function loadContact() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CONTACT_STORAGE_KEY) || '{}');
+    if (typeof c.nome === 'string') document.getElementById('f-nome').value = c.nome.slice(0, 80);
+    if (typeof c.paroquia === 'string') document.getElementById('f-paroquia').value = c.paroquia.slice(0, 80);
+  } catch { /* ignora */ }
+}
+
+['f-nome', 'f-paroquia'].forEach(id =>
+  document.getElementById(id).addEventListener('input', () => { updateSendState(); saveContact(); }));
+
+function sendWhatsApp() {
+  const nome     = document.getElementById('f-nome').value.trim();
+  const paroquia = document.getElementById('f-paroquia').value.trim();
+  if (budgetList.length === 0 || !nome || !paroquia) {
+    updateSendState();
+    return;
+  }
 
   const itens = budgetList
     .map((p, i) => `${i + 1}. ${p.name} (${p.category}) — Metal: ${p.precoMetal}${p.precoNiq ? ' / Niquelado: ' + p.precoNiq : ''}`)
@@ -2361,7 +1831,6 @@ function injectProductSchema() {
           '@type': 'Offer',
           priceCurrency: 'BRL',
           price: price.toFixed(2),
-          availability: 'https://schema.org/InStock',
           url: `${SITE}/#catalogo`,
         };
       }
@@ -2377,8 +1846,10 @@ function injectProductSchema() {
 /* ============================================================
    INICIALIZAÇÃO
 ============================================================ */
+loadContact();
 renderProducts();
 updateBudgetCount();
+updateSendState();
 document.getElementById('footer-year').textContent = new Date().getFullYear();
 injectProductSchema();
 </script>
